@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The AI Tutor That Refuses to Answer — Notes on WHEREFORE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #C8D5A4;
+    --paper:     #FBF4DD;
+    --ink:       #1A1626;
+    --ink-soft:  #4A3F5C;
+    --primary:   #E63946;
+    --secondary: #2EC4B6;
+    --accent:    #FFB703;
+    --violet:    #7B61FF;
+    --ok:        #06A77D;
+    --shadow:    #1A1626;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image: radial-gradient(circle at 1px 1px, rgba(26,22,38,0.10) 1px, transparent 0);
+    background-size: 22px 22px;
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .display, h1, h2, h3 {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 800;
+    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    margin: 0;
+  }
+  .hand { font-family: "Caveat", cursive; font-weight: 700; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px clamp(20px, 4vw, 40px) 96px;
+  }
+
+  /* ───────── Masthead ───────── */
+  .masthead {
+    border-bottom: 2.5px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .masthead .brand {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .masthead .brand .accent { color: var(--primary); }
+  .masthead .meta {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  /* ───────── Title block ───────── */
+  .kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--primary);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: clamp(44px, 6vw, 72px);
+    letter-spacing: -0.04em;
+    line-height: 0.96;
+    margin-bottom: 22px;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--primary);
+  }
+  .dek {
+    font-family: "Newsreader", Georgia, serif;
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+    max-width: 56ch;
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1.5px solid var(--ink-soft);
+    border-bottom: 1.5px solid var(--ink-soft);
+    margin-bottom: 40px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+  .byline .author {
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: 1.4px;
+  }
+
+  /* ───────── Body ───────── */
+  p {
+    margin: 0 0 22px;
+    text-wrap: pretty;
+  }
+  p.lede::first-letter {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 800;
+    font-size: 76px;
+    line-height: 0.85;
+    float: left;
+    padding: 8px 12px 0 0;
+    color: var(--primary);
+    letter-spacing: -0.04em;
+  }
+  h2 {
+    font-size: 34px;
+    letter-spacing: -0.03em;
+    margin: 56px 0 14px;
+    line-height: 1.05;
+  }
+  h2 .num {
+    color: var(--primary);
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  h3 {
+    font-size: 22px;
+    margin: 32px 0 10px;
+  }
+
+  a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+  strong { font-weight: 700; }
+  em { color: var(--ink); }
+
+  /* ───────── Pull quote ───────── */
+  .pull {
+    margin: 40px -20px;
+    padding: 28px 28px 26px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 4px;
+    transform: rotate(-0.3deg);
+    box-shadow: 6px 6px 0 var(--accent);
+  }
+  .pull blockquote {
+    margin: 0;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 3.4vw, 34px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--paper);
+  }
+  .pull .attr {
+    margin-top: 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  /* ───────── Inline figure ───────── */
+  .figure {
+    margin: 32px -20px;
+    padding: 22px 24px;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 6px 6px 0 var(--shadow);
+  }
+  .figure.tilt-l { transform: rotate(-0.6deg); }
+  .figure.tilt-r { transform: rotate(0.5deg); }
+  .figure .label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .figure .label::before {
+    content: "";
+    width: 14px; height: 14px; border-radius: 4px;
+    background: var(--primary);
+    border: 2px solid var(--ink);
+  }
+  .figure .caption {
+    font-family: "Instrument Sans", sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1.5px dashed var(--ink-soft);
+  }
+
+  /* Screenshot figure (full-width image inside a figure card) */
+  .shot {
+    margin: 40px -28px;
+    padding: 18px 20px 16px;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 8px 8px 0 var(--shadow);
+  }
+  .shot.tilt-l { transform: rotate(-0.5deg); }
+  .shot.tilt-r { transform: rotate(0.45deg); }
+  .shot .label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 1.6px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .shot .label .lhs { display: flex; align-items: center; gap: 10px; }
+  .shot .label .lhs::before {
+    content: "";
+    width: 12px; height: 12px; border-radius: 3px;
+    background: var(--primary);
+    border: 2px solid var(--ink);
+  }
+  .shot .label .num {
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .shot .frame {
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #C8D5A4;
+    display: block;
+  }
+  .shot .frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .shot .caption {
+    font-family: "Instrument Sans", sans-serif;
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1.5px dashed var(--ink-soft);
+  }
+  .shot .caption b { color: var(--ink); font-style: normal; font-weight: 700; }
+  .shot .scribble {
+    position: absolute;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--primary);
+    transform: rotate(-4deg);
+    pointer-events: none;
+  }
+
+  /* Stacked side-by-side row */
+  .shot-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 40px -28px;
+  }
+  @media (max-width: 720px) { .shot-row { grid-template-columns: 1fr; } }
+  .shot-row .shot {
+    margin: 0;
+  }
+
+  /* Quill-says transcript */
+  .transcript {
+    font-family: "Instrument Sans", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    display: grid;
+    gap: 10px;
+  }
+  .transcript .turn {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .transcript .who {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    color: var(--ink-soft);
+    padding-top: 4px;
+    text-transform: uppercase;
+    text-align: right;
+  }
+  .transcript .who.quill { color: var(--primary); }
+  .transcript .what {
+    background: var(--bg);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border-left: 3px solid var(--ink);
+  }
+  .transcript .what.quill {
+    background: #fff;
+    border-left-color: var(--primary);
+    font-family: "Newsreader", Georgia, serif;
+    font-style: italic;
+  }
+
+  /* Three-pillar grid */
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin: 28px 0;
+  }
+  @media (max-width: 640px) { .pillars { grid-template-columns: 1fr; } }
+  .pillars .p {
+    padding: 16px;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--shadow);
+  }
+  .pillars .p .n {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 800;
+    font-size: 40px;
+    color: var(--primary);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .pillars .p h4 {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    margin: 6px 0 6px;
+  }
+  .pillars .p p {
+    margin: 0;
+    font-family: "Instrument Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  /* Marginalia */
+  .marg {
+    display: inline-block;
+    font-family: "Caveat", cursive;
+    font-size: 22px;
+    color: var(--primary);
+    transform: rotate(-3deg);
+    margin: 0 6px;
+  }
+
+  /* ───────── Footer ───────── */
+  .endmark {
+    display: inline-block;
+    margin-left: 6px;
+    width: 14px; height: 14px;
+    background: var(--ink);
+    border-radius: 3px;
+    vertical-align: middle;
+  }
+  .footer {
+    margin-top: 64px;
+    padding-top: 18px;
+    border-top: 2.5px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  /* Tag chips at bottom */
+  .tags {
+    margin-top: 36px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    padding: 5px 10px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  @media print {
+    body { background: #fff; font-size: 14pt; }
+    .pull, .figure, .pillars .p { box-shadow: none; }
+    .wrap { padding: 24px; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ──────── Masthead ──────── -->
+  <header class="masthead">
+    <div class="brand">WHERE<span class="accent">FORE</span></div>
+    <div class="meta">FIELD NOTES · ISSUE 01</div>
+  </header>
+
+  <!-- ──────── Title ──────── -->
+  <div class="kicker">On building learning tools in the age of cheap answers</div>
+  <h1>The AI tutor that <em>refuses</em> to answer.</h1>
+  <p class="dek">
+    What happens when you build a civic-reasoning app whose only rule is: no shortcuts? After three weeks with a prototype called WHEREFORE, a few notes on friction, hint economies, and why we made the mascot stubborn on purpose.
+  </p>
+
+  <div class="byline">
+    <span class="author">A design log</span>
+    <span>·</span>
+    <span>~8 min read</span>
+    <span>·</span>
+    <span>Education · Pedagogy · UI</span>
+  </div>
+
+  <!-- ──────── Lede ──────── -->
+  <p class="lede">
+    The conversation that started this project went like this. A high-school civics teacher I know was grading a stack of essays on the First Amendment. About a third of them, she said, had the same odd cadence — the same three rhetorical moves, the same hedged phrasing, the same conclusion arrived at suspiciously quickly. "They're not even hiding it anymore," she said. "But I don't think they understand what they turned in. They didn't reason about anything."
+  </p>
+
+  <p>
+    That's the puzzle. The model in their pocket can produce a passable essay on the heckler's veto in eleven seconds. So the question stopped being "how do we teach the doctrine" and started being "how do we teach the <em>move</em> — the cognitive act of working a hard question — when the temptation to skip it is one tab away?"
+  </p>
+
+  <p>
+    WHEREFORE is one answer. It is a small, single-station civic-reasoning prototype, built around a mascot named Quill whose defining feature is that <strong>he will not tell you the answer.</strong> Not when you ask politely. Not when you ask three times. Not when you tell him you're stuck. He'll ask better questions. He'll redirect. He'll, occasionally, get sassy. He will not give you the answer.
+  </p>
+
+  <!-- ──────── Figure: quest map hero ──────── -->
+  <figure class="shot tilt-l" style="position: relative;">
+    <div class="label"><span class="lhs"><span class="num">FIG. 01</span> Quest map · student view</span><span>Spring '26 prototype</span></div>
+    <div class="frame"><img src="screenshots/blog-01-questmap.png" alt="WHEREFORE quest map: Quill mascot, XP / streak / badges, and a pinned note from Prof. Chen." /></div>
+    <figcaption class="caption">The first thing a student sees. The <b>pinned note</b> from Prof. Chen sits as sticky tape over the whole map &mdash; the most-used teacher feature in testing. The mascot in the top-left is Quill, who has moods.</figcaption>
+  </figure>
+
+  <!-- ──────── Pull quote ──────── -->
+  <div class="pull">
+    <blockquote>
+      "If you can't name the question, you can't answer it."
+    </blockquote>
+    <div class="attr">— a sign on the wall of phase 02</div>
+  </div>
+
+  <!-- ──────── II ──────── -->
+  <h2><span class="num">§ 01</span>The pedagogy, plain</h2>
+
+  <p>
+    Three principles run on a thin band across the top of every screen. They are also the entire design philosophy of the app, compressed:
+  </p>
+
+  <div class="pillars">
+    <div class="p">
+      <div class="n">1</div>
+      <h4>No answers.</h4>
+      <p>Quill won't ever just tell you. Hints unlock only when you've genuinely tried.</p>
+    </div>
+    <div class="p">
+      <div class="n">2</div>
+      <h4>Show your reasoning.</h4>
+      <p>Every phase asks for written thinking before you advance. Receipts required.</p>
+    </div>
+    <div class="p">
+      <div class="n">3</div>
+      <h4>Stuck = good.</h4>
+      <p>Friction is the point. The hard parts are where learning lives.</p>
+    </div>
+  </div>
+
+  <p>
+    Pedagogy people will recognize this as roughly the territory of <em>productive struggle</em> &mdash; the well-documented finding that learners retain more when they wrestle with a problem before being shown a solution. The version we built is opinionated. We don't just permit struggle, we <span class="marg">require it ↓</span> design the interface so that you can't get past it without producing evidence of having done it.
+  </p>
+
+  <!-- ──────── III ──────── -->
+  <h2><span class="num">§ 02</span>The shape of one station</h2>
+
+  <p>
+    The prototype contains a single playable station, "The Heckler's Veto." It's a five-phase walk through one fact pattern: a state university cancels a controversial speaker's event after a hostile counter-protest arrives. The student is asked, in order, to:
+  </p>
+
+  <p>
+    <strong>Read the facts.</strong> Then frame the constitutional question in their own words. Then pick the soundest of three classmates' arguments and explain why. Then assemble a three-step reasoning chain from a bank of six premises &mdash; half of which are traps. Then defend their position when Quill switches sides and plays opposing counsel. Then, finally, write a reflection: where else does this pattern show up?
+  </p>
+
+  <!-- ──────── Figure: case file ──────── -->
+  <figure class="shot">
+    <div class="label"><span class="lhs"><span class="num">FIG. 02</span> Phase 01 · The Scene</span><span>case file format</span></div>
+    <div class="frame"><img src="screenshots/blog-02-scene.png" alt="Phase 1 of the Heckler's Veto challenge: a case file stamped HECKLER'S VETO with four bullet-point facts and the core question." /></div>
+    <figcaption class="caption">Phase one is a single screen of facts, stamped like a hand-graded case file. <b>“Quill is watching”</b> sits in the margin: a small reminder that the rest of the station will ask you to do the reasoning, not consume it.</figcaption>
+  </figure>
+
+  <p>
+    Each of those is a written-input gate. You cannot click past any phase without leaving a trail.
+  </p>
+
+  <!-- ──────── Transcript figure ──────── -->
+  <div class="figure tilt-l">
+    <div class="label">Sample transcript · Phase 02 · Frame It</div>
+    <div class="transcript">
+      <div class="turn">
+        <div class="who">student</div>
+        <div class="what">Is this a First Amendment case?</div>
+      </div>
+      <div class="turn">
+        <div class="who quill">quill</div>
+        <div class="what quill">A question for your question, counselor — <em>whose</em> First Amendment? Whose action triggered it? Try again, and tell me who was doing the silencing.</div>
+      </div>
+      <div class="turn">
+        <div class="who">student</div>
+        <div class="what">The crowd silenced the speaker.</div>
+      </div>
+      <div class="turn">
+        <div class="who quill">quill</div>
+        <div class="what quill">Closer. But the crowd isn't bound by the First Amendment — only the government is. Who actually cancelled the event?</div>
+      </div>
+    </div>
+    <div class="caption">
+      The shape of every Quill reply: redirect, narrow, hand it back. The system is allowed to know the answer. It is not allowed to deliver it.
+    </div>
+  </div>
+
+  <!-- ──────── IV ──────── -->
+  <h2><span class="num">§ 03</span>Hints as economy, not service</h2>
+
+  <p>
+    The most-tested mechanic in the build is the "I'm stuck" button. It does three things, and the design of those three things took longer than the rest of the app combined.
+  </p>
+
+  <p>
+    <strong>First</strong>, pressing it is logged. The teacher sees a per-phase count of how many times the student asked for help. It's not a punishment; it's information. <strong>Second</strong>, the next hint doesn't arrive instantly — there's a configurable delay, usually around six hundred milliseconds, long enough for the student to feel that the system is thinking, not vending. <strong>Third</strong>, hints arrive in <em>tiers</em>. The first hint is a question. The second is a narrower question. The third is a domain term you can search. None of them is the answer.
+  </p>
+
+  <p>
+    Phase 04 takes this further. The premise bank is half-blurred &mdash; the trap premises are censored under a frosted overlay, and tapping one to reveal it costs an "Ink," a soft currency tracked at the bottom of the screen. We tried versions where the cost was a flat XP penalty, a streak break, and a visible-to-teacher flag. The Ink version tested best: it felt costly enough to slow people down without feeling punitive. The point isn't to prevent peeking. The point is to make peeking <em>visible</em> &mdash; to yourself, and to your teacher.
+  </p>
+
+  <!-- ──────── Figure: premise bank (frosted) ──────── -->
+  <figure class="shot tilt-r">
+    <div class="label"><span class="lhs"><span class="num">FIG. 03</span> Phase 04 · Premise bank</span><span>three readable, three frosted</span></div>
+    <div class="frame"><img src="screenshots/blog-06b-bank.png" alt="Phase 4 reasoning-chain premise bank: three premises legible, three blurred under a frosted overlay labelled 'tap to peek (−1 Ink).'" /></div>
+    <figcaption class="caption">Half the bank reads as plain text; half is frosted under <b>“tap to peek (−1 Ink)”</b>. The cost isn't enough to forbid peeking &mdash; it's enough to make peeking feel like an act, which is the whole point. The counter at the top reads <span class="mono">INK SPENT: 0</span>.</figcaption>
+  </figure>
+
+  <!-- ──────── Pull quote ──────── -->
+  <div class="pull" style="background: var(--primary); box-shadow: 6px 6px 0 var(--ink);">
+    <blockquote style="color: #fff;">
+      "Don't measure how often students get the right answer. Measure how often they show their work."
+    </blockquote>
+    <div class="attr" style="color: var(--accent);">— a working note, taped above the desk</div>
+  </div>
+
+  <!-- ──────── V ──────── -->
+  <h2><span class="num">§ 04</span>The two-person room</h2>
+
+  <p>
+    The other half of the design assumption is that <strong>the teacher is in the room.</strong> Not as a grader at the end, but as a reader along the way. Every text the student writes is captured. The teacher has a toggle in the top-right that flips the same URL from a student view (write boxes) to a teacher view (the student's submitted text, plus a small editor to leave a note).
+  </p>
+
+  <p>
+    Notes carry one of three tags: <strong>PRAISE</strong>, <strong>FLAG</strong>, or <strong>REVISE</strong>. We tried more granular tagging (effort, accuracy, clarity, etc.) and it died on contact with actual teachers. Three was the right number. Praise should name the cognitive move, not just say "good job." A flag is an open question for next class. A revise gives the student a specific target. The interface enforces a little of this with quick-start templates ("Praise should name the move you'd want them to repeat&hellip;"); the rest is left to the teacher.
+  </p>
+
+  <p>
+    There's also a class-wide pin &mdash; one short message that sits as a sticky-tape note over every student's quest map. It's the most-used feature in our test sessions. Teachers reach for it constantly: "bring your reflection Tuesday," "office hours moved," "today's seminar is in Room 204." The mundane, but the mundane is the texture of an actual class.
+  </p>
+
+  <!-- ──────── Figure: teacher editor ──────── -->
+  <figure class="shot tilt-l">
+    <div class="label"><span class="lhs"><span class="num">FIG. 04</span> Teacher view · inline feedback editor</span><span>three tags, three quick-starts</span></div>
+    <div class="frame"><img src="screenshots/blog-07-teacher-editor.png" alt="Teacher view of the Frame phase: student submission, then a feedback editor with PRAISE / FLAG FOR REVIEW / PLEASE REVISE buttons and three quick-start templates." /></div>
+    <figcaption class="caption">Same URL, teacher pill flipped. The editor forces a stance &mdash; <b>PRAISE</b>, <b>FLAG</b>, or <b>REVISE</b> &mdash; before you can write. Quick-starts (“+ I want to call out the specific move…”) lower the cost of writing the kind of note the system is asking for.</figcaption>
+  </figure>
+
+  <!-- ──────── A second figure ──────── -->
+  <div class="figure tilt-r">
+    <div class="label">Why we built the three-tag grammar</div>
+    <p style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-size: 16px; line-height: 1.55;">
+      In testing, teachers used the editor more carefully when it forced them to pick a stance. With no tag, every note drifted toward "this is fine" &mdash; the path of least resistance. With one tag required, notes got specific. <strong>PRAISE</strong> made teachers name a concrete move; <strong>FLAG</strong> read as "let's discuss," not "wrong," which preserved student agency; <strong>REVISE</strong> was the rarest, and the most valuable. It almost always came with a sentence-level edit suggestion.
+    </p>
+    <div class="caption">
+      Asymmetry on purpose: a praise feels like a sticker, a flag like a margin scribble, a revise like a returned draft. Same grammar; different weights.
+    </div>
+  </div>
+
+  <!-- ──────── VI ──────── -->
+  <h2><span class="num">§ 05</span>What it looks like, and why</h2>
+
+  <p>
+    The visual language is &mdash; deliberately &mdash; not a corporate ed-tech tool. It is the inside of a worn paperback: stamped cards, hard-edge drop shadows, a sage background under a dotted grid, a hand-lettered display face. There is a mascot with a feather plume. There is, briefly, confetti.
+  </p>
+
+  <p>
+    Some of this is taste. More of it is research. The product is asking students to do something hard and uncomfortable &mdash; sit with a question they cannot resolve. Every visual decision is built around lowering the temperature on that ask. The colors are warm. The buttons are big. Quill blinks at you and has moods. There is a "stuck meter" that fills up when you struggle, and on completion turns green &mdash; a small dignity granted to the process of being stuck.
+  </p>
+
+  <p>
+    The opposite design &mdash; cool palette, clinical type, big assessment language &mdash; is what most learning software looks like, and it is what students associate with the feeling of being graded. We didn't want to grade. We wanted to read.
+  </p>
+
+  <!-- ──────── Figure: tweaks ──────── -->
+  <figure class="shot">
+    <div class="label"><span class="lhs"><span class="num">FIG. 05</span> Behind the curtain · the Tweaks panel</span><span>everything teachers wanted to dial</span></div>
+    <div class="frame"><img src="screenshots/blog-08-tweaks.png" alt="Tweaks panel exposing Quill's persona (Strict / Friendly / Sassy), scaffolding intensity, hint reveal delay slider, read-aloud toggle, and color palette." /></div>
+    <figcaption class="caption">Five knobs we ended up exposing to teachers: <b>Quill's voice</b> (Strict / Friendly / Sassy), how much <b>scaffolding</b> the prompts give, the <b>hint delay</b> (slider, default 600ms), <b>read-aloud</b> for accessibility, and <b>palette</b> for the classroom. The default ones tested as the most-used.</figcaption>
+  </figure>
+
+  <!-- ──────── VII ──────── -->
+  <h2><span class="num">§ 06</span>What this isn't</h2>
+
+  <p>
+    It is one station. It is a prototype. Five more stops on the quest map &mdash; Federalism Forge, Separation Lab, Due Process Detective, the Final Trial &mdash; are visible but locked. Quill is not, today, a real language model. The Socratic replies are pattern-matched against the student's text, picking from a small library of persona-shaped responses. We did this on purpose: a model that can &mdash; under enough pressure &mdash; cave and give the answer is the wrong tool for this lesson. A pattern-matcher that <em>cannot</em> cave is, for now, the right one.
+  </p>
+
+  <p>
+    That will change. The interesting next step is plugging in a real model with a hard system prompt and a tested refusal behavior. The harder, more interesting question is what happens when a student spends fifteen minutes trying to jailbreak Quill into giving them the answer. Our working theory: that fifteen minutes might be the most productive learning of the session. We'll see.
+  </p>
+
+  <!-- ──────── Closing ──────── -->
+  <h2><span class="num">§ 07</span>A small wager</h2>
+
+  <p>
+    The big bet behind WHEREFORE is unfashionable: that the value of an educational tool, in 2026, is not its ability to be helpful but its ability to be <em>well-shaped resistance.</em> A good tutor is not the one who answers your question fastest. A good tutor is the one who asks you the question that gets you to the answer, holds the line when you'd rather they didn't, and reads what you actually wrote.
+  </p>
+
+  <p>
+    Quill is not a tutor in any rigorous sense. He's a UI with an attitude. But the attitude &mdash; "I won't tell you, but I'll ask you the question that gets you there" &mdash; is, we think, the only honest posture for an AI in a classroom right now. Everything else trains a habit nobody wants: the habit of asking a machine to think for you.
+  </p>
+
+  <p>
+    The mascot, by the way, is named after a feather. The kind you'd use to write something down before computers told you what to think.<span class="endmark"></span>
+  </p>
+
+  <!-- ──────── Tags ──────── -->
+  <div class="tags">
+    <span class="tag">Pedagogy</span>
+    <span class="tag">UI Design</span>
+    <span class="tag">Education</span>
+    <span class="tag">Productive Struggle</span>
+    <span class="tag">Civics</span>
+    <span class="tag">Prototype Notes</span>
+  </div>
+
+  <!-- ──────── Footer ──────── -->
+  <div class="footer">
+    <div>WHEREFORE · FIELD NOTES · ISSUE 01</div>
+    <div>EST. 1789 · REV. 2026</div>
+  </div>
+
+</div>
+</body>
+</html>
